@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="Bitiful/Bitiful.csproj" />
+  <Project Path="src/Biltiful.ConsoleApp/Biltiful.ConsoleApp.csproj" />
+  <Project Path="tests/Biltiful.Tests/Biltiful.Tests.csproj" />
 </Solution>
