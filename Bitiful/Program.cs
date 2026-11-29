@@ -40,6 +40,9 @@ void Iniciar()
             case '5':
                 IniciarProduto();
                 break;
+            case '6':
+                Compra.ExecutarMenu();
+                break;
 
             case '7':
                 MenuVenda();
@@ -522,14 +525,17 @@ void IniciarFornecedor()
             Console.Clear();
             fornecedores.Add(Fornecedor.CriarFornecedor(fornecedores));
             Fornecedor.SalvarFornecedores(fornecedores, caminhoArquivo);
+            IniciarFornecedor();
             break;
 
         case '2':
             Console.Clear();
             Console.WriteLine("Digite o CNPJ do fornecedor que deseja buscar");
-            var cnpj = Console.ReadLine();
+            var cnpj = Regex.Replace(Console.ReadLine(), @"\D", "");
             Fornecedor? fornecedor = fornecedores.Find(f => f.Cnpj == cnpj);
             Console.WriteLine(fornecedor.ToString());
+            Console.ReadKey();
+            IniciarFornecedor();
             break;
 
         case '3':
@@ -545,18 +551,19 @@ void IniciarFornecedor()
         case '5':
             Console.Clear();
             Console.WriteLine("Digite o CNPJ do fornecedor que deseja alterar");
-            cnpj = Console.ReadLine();
+            cnpj = Regex.Replace(Console.ReadLine(), @"\D", "");
             Fornecedor.AlterarStatusFornecedor(cnpj, fornecedores);
             Fornecedor.SalvarFornecedores(fornecedores, caminhoArquivo);
             Console.WriteLine("Situação foi alterada com sucesso!");
+            IniciarFornecedor();
             break;
 
         case '6':
             Console.Clear();
             var arquivoBloqueados = "Bloqueados.dat";
             arquivoBloqueados = Utils.ValidarCaminhoArquivo(arquivoBloqueados);
-            Console.WriteLine("Digite o CNPJ do fornecedor que deseja alterar");
-            cnpj = Console.ReadLine();
+            Console.WriteLine("Digite o CNPJ do fornecedor que deseja verificar");
+            cnpj = Regex.Replace(Console.ReadLine(), @"\D", "");
             var bloqueados = Fornecedor.CarregarBloqueados(arquivoBloqueados);
             Bloqueados(fornecedores, bloqueados, cnpj, arquivoBloqueados);
             break;
@@ -589,6 +596,7 @@ void Bloqueados(List<Fornecedor> fornecedores, List<Fornecedor> bloqueados, stri
             {
                 Console.WriteLine("Fornecedor bloqueado com sucesso!");
             }
+            Bloqueados(fornecedores, bloqueados, cnpj, arquivo);
             break;
 
         case '2':
@@ -596,11 +604,13 @@ void Bloqueados(List<Fornecedor> fornecedores, List<Fornecedor> bloqueados, stri
             {
                 Console.WriteLine("Fornecador desbloqueado com sucesso!");
             }
+            Bloqueados(fornecedores, bloqueados, cnpj, arquivo);
             break;
 
         case '3':
             var fornecedorBloqueado = bloqueados.Find(f => f.Cnpj == cnpj);
             Console.WriteLine(fornecedores.Find(f => f.Cnpj == fornecedorBloqueado.Cnpj).ToString());
+            Bloqueados(fornecedores, bloqueados, cnpj, arquivo);
             break;
 
         case '4':
@@ -611,6 +621,7 @@ void Bloqueados(List<Fornecedor> fornecedores, List<Fornecedor> bloqueados, stri
                 listagem.Add(fornecedor);
             }
             Utils.mostrarInformacoes(listagem);
+            Bloqueados(fornecedores, bloqueados, cnpj, arquivo);
             break;
 
         case '0':
@@ -642,7 +653,7 @@ void AlterarFornecedor(List<Fornecedor> fornecedores, string arquivo, string? cn
         {
             Console.Clear();
             Console.WriteLine("Digite o CNPJ do Fornecedor que deseja alterar");
-            cnpj = Console.ReadLine();
+            cnpj = Regex.Replace(Console.ReadLine(), @"\D", "");
         } while (!Utils.ValidarCNPJ(cnpj));
         //&& Utils.ValidaCNPJCadastrado(fornedores, cnpj)
     }
@@ -655,7 +666,7 @@ void AlterarFornecedor(List<Fornecedor> fornecedores, string arquivo, string? cn
             fornecedor.AlterarRazaoSocial(razao);
             Console.Clear();
             Console.WriteLine("Deseja continuar editando o fornecedor? (S/N)");
-            var confirmacao = char.Parse(Console.ReadLine());
+            var confirmacao = char.Parse(Console.ReadLine().ToUpper());
             if (confirmacao == 'S')
                 AlterarFornecedor(fornecedores, arquivo, null);
             break;
@@ -665,30 +676,27 @@ void AlterarFornecedor(List<Fornecedor> fornecedores, string arquivo, string? cn
             var abertura = DateOnly.ParseExact(Console.ReadLine(), "dd/MM/yyyy");
             fornecedor.AlterarDataAbertura(abertura);
             Console.WriteLine("Deseja continuar editando o fornecedor? (S/N)");
-            confirmacao = char.Parse(Console.ReadLine());
+            confirmacao = char.Parse(Console.ReadLine().ToUpper());
             if (confirmacao == 'S')
                 AlterarFornecedor(fornecedores, arquivo, cnpj);
-            AlterarFornecedor(fornecedores, arquivo, null);
             break;
 
         case '3':
             Console.WriteLine("Deseja Salvar? (S/N)");
-            confirmacao = char.Parse(Console.ReadLine());
+            confirmacao = char.Parse(Console.ReadLine().ToUpper());
             if (confirmacao == 'S')
             {
                 Fornecedor.SalvarFornecedores(fornecedores, arquivo);
             }
-            AlterarFornecedor(fornecedores, arquivo, cnpj);
             break;
 
         case '4':
             Console.WriteLine("Deseja alterar o fornecedor a ser modificado? (S/N)");
-            confirmacao = char.Parse(Console.ReadLine());
+            confirmacao = char.Parse(Console.ReadLine().ToUpper());
             if (confirmacao == 'S')
             {
                 AlterarFornecedor(fornecedores, arquivo, null);
             }
-            AlterarFornecedor(fornecedores, arquivo, cnpj);
             break;
 
         case '0':
@@ -696,7 +704,7 @@ void AlterarFornecedor(List<Fornecedor> fornecedores, string arquivo, string? cn
             if (!salvo)
             {
                 Console.WriteLine("Tem certeza que deseja sair sem salvar? (S/N)");
-                confirmacao = char.Parse(Console.ReadLine());
+                confirmacao = char.Parse(Console.ReadLine().ToUpper());
                 if (confirmacao == 'N')
                 {
                     Fornecedor.SalvarFornecedores(fornecedores, arquivo);

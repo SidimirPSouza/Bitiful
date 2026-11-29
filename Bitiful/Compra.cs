@@ -111,7 +111,7 @@
     // Procura o fornecedor no arquivo Fornecedor.dat.
     private static DadosFornecedor? ConsultarFornecedor(string cnpj)
     {
-        string caminho = GarantirArquivo("Fornecedor.dat");
+        string caminho = GarantirArquivo("Fornecedores.dat");
 
         foreach (string linha in File.ReadAllLines(caminho))
         {
@@ -479,6 +479,7 @@
     {
         while (true)
         {
+            Console.Clear();
             Console.WriteLine("\n=== COMPRA DE MATÉRIA-PRIMA ===");
             Console.WriteLine("1 - Cadastrar compra");
             Console.WriteLine("2 - Localizar compra");
@@ -532,41 +533,62 @@
 
             Compra compra = new Compra(cnpj);
 
+            bool comprouItem = false;
+            
             while (compra.QuantidadeDeItens() < MaxItensPorCompra)
             {
                 Console.Write("Código da matéria-prima (MP0000): ");
                 string codigo = Console.ReadLine() ?? "";
-
-                Console.Write("Quantidade: ");
-                decimal quantidade = decimal.Parse(Console.ReadLine() ?? "0");
-
-                Console.Write("Valor unitário: ");
-                decimal valorUnitario = decimal.Parse(Console.ReadLine() ?? "0");
-
-                ItemCompra item = new ItemCompra(
-                    compra, codigo, quantidade, valorUnitario);
-
-                if (!compra.AdicionarItem(item))
+                //conferir se existe esse código cadastrado
+                var result = MateriaPrima.LocalizarPorChaveString(codigo);
+                if (result.Count == 0)
                 {
-                    Console.WriteLine("Não foi possível adicionar o item.");
-                    break;
+                    Console.WriteLine("\nRegistro não encontrado.\nCadastre a materia prima antes de comprar!\n\nPressione qualquer tecla para continuar...");
+                    Console.ReadKey();
+                    Console.Clear();
+                }
+                else
+                {
+                    Console.Write("Quantidade: ");
+                    decimal quantidade = decimal.Parse(Console.ReadLine() ?? "0");
+
+                    Console.Write("Valor unitário: ");
+                    decimal valorUnitario = decimal.Parse(Console.ReadLine() ?? "0");
+
+                    ItemCompra item = new ItemCompra(
+                        compra, codigo, quantidade, valorUnitario);
+
+                    if (!compra.AdicionarItem(item))
+                    {
+                        Console.WriteLine("Não foi possível adicionar o item.");
+                        break;
+                    }
+
+                    Console.WriteLine("Item adicionado.");
+
+                    if (compra.QuantidadeDeItens() == MaxItensPorCompra)
+                        break;
+
+                    comprouItem = true;
+                    MateriaPrima.EditarUltimaCompraPorChaveString(codigo);
+
                 }
 
-                Console.WriteLine("Item adicionado.");
+                    Console.Write("Adicionar outro item? (S/N): ");
+                    if ((Console.ReadLine() ?? "").ToUpper() != "S")
+                        break;
 
-                if (compra.QuantidadeDeItens() == MaxItensPorCompra)
-                    break;
+                
 
-                Console.Write("Adicionar outro item? (S/N): ");
-
-                if ((Console.ReadLine() ?? "").ToUpper() != "S")
-                    break;
             }
 
-            if (compra.FinalizarCompra())
-                Console.WriteLine("Compra cadastrada com sucesso.");
-            else
-                Console.WriteLine("A compra precisa ter de 1 a 3 itens.");
+            if (comprouItem)
+            {
+                if (compra.FinalizarCompra())                    
+                    Console.WriteLine("Compra cadastrada com sucesso.");
+                else
+                    Console.WriteLine("A compra precisa ter de 1 a 3 itens.");
+            }
         }
         catch (Exception ex)
         {

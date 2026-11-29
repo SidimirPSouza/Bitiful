@@ -373,7 +373,7 @@ public class MateriaPrima
             return false;
 
     }
-    public static bool EditarUltimaCompraPorChaveString(string IdString, DateOnly ultimaCompra)
+    public static bool EditarUltimaCompraPorChaveString(string IdString)
     {
         bool editou = false;
         IdString = IdString.ToUpper();
@@ -387,7 +387,7 @@ public class MateriaPrima
 
             if (idFormat == IdString)
             {
-                item.UltimaCompra = ultimaCompra;
+                item.UltimaCompra = DateOnly.FromDateTime(DateTime.Now);
                 editou = true;
                 break;
             }
