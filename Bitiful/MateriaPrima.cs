@@ -68,9 +68,12 @@ public class MateriaPrima
     }
     private void SalvarStringNoArquivo(string s)
     {
-        var caminho = Environment.GetEnvironmentVariable("USERPROFILE") + $@"\Bitiful\";
         var arquivo = $"MateriaPrima.dat";
-        File.AppendAllText(caminho + arquivo, s + Environment.NewLine);
+        var caminhoArquivo = Utils.ValidarCaminhoArquivo(arquivo);
+        if (caminhoArquivo is not null)
+        {
+            File.AppendAllText(caminhoArquivo, s + Environment.NewLine);
+        }
     }
     private static void SalvarObjetoNoArquivo(MateriaPrima obj)
     {

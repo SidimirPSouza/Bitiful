@@ -55,7 +55,7 @@ public class Produto
         var caminhoArquivo = Utils.ValidarCaminhoArquivo(arquivo);
         if (caminhoArquivo is not null)
         {
-            File.AppendAllText(caminhoArquivo + arquivo, s + Environment.NewLine);
+            File.AppendAllText(caminhoArquivo, s + Environment.NewLine);
         }
     }
     private static void SalvarObjetoNoArquivo(Produto obj)
@@ -168,7 +168,7 @@ public class Produto
         var caminhoArquivo = Utils.ValidarCaminhoArquivo(arquivo);
         if (caminhoArquivo is not null)
         {
-            string[] linhas = File.ReadAllLines(caminhoArquivo + arquivo);
+            string[] linhas = File.ReadAllLines(caminhoArquivo);
 
             if (linhas.Length > 0)
             {
@@ -196,7 +196,7 @@ public class Produto
         var caminhoArquivo = Utils.ValidarCaminhoArquivo(arquivo);
         if (caminhoArquivo is not null)
         {
-            string[] linhas = File.ReadAllLines(caminhoArquivo + arquivo);
+            string[] linhas = File.ReadAllLines(caminhoArquivo);
 
             if (linhas.Length > 0)
             {
@@ -230,7 +230,7 @@ public class Produto
         var caminhoArquivo = Utils.ValidarCaminhoArquivo(arquivo);
         if (caminhoArquivo is not null)
         {
-            string[] linhas = File.ReadAllLines(caminhoArquivo + arquivo);
+            string[] linhas = File.ReadAllLines(caminhoArquivo);
 
             if (linhas.Length > 0)
             {
@@ -263,7 +263,7 @@ public class Produto
         var caminhoArquivo = Utils.ValidarCaminhoArquivo(arquivo);
         if (caminhoArquivo is not null)
         {
-            string[] linhas = File.ReadAllLines(caminhoArquivo + arquivo);
+            string[] linhas = File.ReadAllLines(caminhoArquivo);
 
             if (linhas.Length > 0)
             {

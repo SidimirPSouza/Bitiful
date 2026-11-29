@@ -35,7 +35,10 @@ void Iniciar()
                 break;
 
             case '4':
-                MenuProducao();
+                 MenuProducao();
+                break;
+            case '5':
+                IniciarProduto();
                 break;
 
             case '7':
