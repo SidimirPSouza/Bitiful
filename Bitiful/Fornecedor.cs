@@ -1,4 +1,6 @@
-﻿public class Fornecedor
+﻿using System.Text.RegularExpressions;
+
+public class Fornecedor
 {
     public string Cnpj { get; private set; }
     public string RazaoSocial { get; private set; }
@@ -90,7 +92,7 @@
             {
                 //cadastrar cnpj
                 Console.Write("Informe o CNPJ do Fornecedor: ");
-                cnpj = Console.ReadLine();
+                cnpj = Regex.Replace(Console.ReadLine(), @"\D", "");
                 
                 if (!Utils.ValidarCNPJ(cnpj))
                 {
