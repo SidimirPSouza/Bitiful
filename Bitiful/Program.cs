@@ -628,15 +628,6 @@ void AlterarFornecedor(List<Fornecedor> fornecedores, string arquivo, string? cn
 #endregion
 
 #region Materia Prima
-//var menuMateriaPrima = new List<string>()
-//{
-//    "1 - Cadastrar Materia Prima",
-//    "2 - Buscar Materia Prima",
-//    "3 - Editar Materia Prima",
-//    "4 - Ativar/Inativar Materia Prima",
-//    "0 - Voltar",
-//};
-
 void IniciarMateriaPrima()
 {
     cabecalhoMenuMateriaPrima();
@@ -644,11 +635,9 @@ void IniciarMateriaPrima()
     {
         "1 - Cadastrar",
         "2 - Buscar",
-        "3 - Listar ativos",
-        "4 - Listar inativos",
-        "5 - Listar todos",
-        "6 - Editar",
-        "7 - Ativar/Inativar",
+        "3 - Listar todos",
+        "4 - Editar",
+        "5 - Ativar/Inativar",
         "0 - Voltar",
     };
 
@@ -748,65 +737,11 @@ void IniciarMateriaPrima()
                 }
                 break;
 
-            case '3':// Listar Materia Prima Ativas
-                cabecalhoSubMenu("Lista ativos");
-                List<MateriaPrima> listaMP1 = MateriaPrima.buscarRegistrosAtivos();
-                if (listaMP1.Count == 0)
-                {
-                    Console.WriteLine("Não contém registros ativos\n");
-                }
-                else
-                {
-                    foreach (var item in listaMP1)
-                    {
-                        Console.WriteLine(item.ToString());
-                    }
-                }
-                Console.WriteLine("Pressione qualquer tecla para voltar...");
-                Console.ReadKey();
-                Console.Clear();
+            case '3':
+                Utils.mostrarInformacoes(MateriaPrima.buscarTodosRegistros());
                 break;
 
-            case '4':// Listar Materia Prima Inativas
-                cabecalhoSubMenu("Lista inativos");
-                List<MateriaPrima> listaMP2 = MateriaPrima.buscarRegistrosInativos();
-                if (listaMP2.Count == 0)
-                {
-                    Console.WriteLine("Não contém registros inativos\n");
-                }
-                else
-                {
-                    foreach (var item in listaMP2)
-                    {
-                        Console.WriteLine(item.ToString());
-                    }
-                }
-                Console.WriteLine("Pressione qualquer tecla para voltar...");
-                Console.ReadKey();
-                Console.Clear();
-                break;
-
-            case '5':// Listar Todas Materia Prima
-                cabecalhoSubMenu("Lista todos");
-                List<MateriaPrima> listaMP3 = MateriaPrima.buscarTodosRegistros();
-                if (listaMP3.Count == 0)
-                {
-                    Console.WriteLine("Não contém registros\n");
-                }
-                else
-                {
-                    foreach (var item in listaMP3)
-                    {
-                        Console.WriteLine(item.ToString());
-                    }
-                }
-                Console.WriteLine("Pressione qualquer tecla para voltar...");
-                Console.ReadKey();
-                Console.Clear();
-
-                break;
-
-            case '6':
+            case '4':
                 while (true)
                 {
                     cabecalhoSubMenu("Editar");
@@ -865,7 +800,7 @@ void IniciarMateriaPrima()
                 }
                 break;
 
-            case '7':
+            case '5':
                 cabecalhoSubMenu("Ativar/Inativar");
                 var subMenuAtivarInativar = new List<string>()
                 {
