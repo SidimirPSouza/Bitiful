@@ -40,6 +40,9 @@ void Iniciar()
             case '5':
                 IniciarProduto();
                 break;
+            case '6':
+                Compra.ExecutarMenu();
+                break;
 
             case '7':
                 MenuVenda();
