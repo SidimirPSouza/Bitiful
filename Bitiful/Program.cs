@@ -37,6 +37,9 @@ void Iniciar()
             case '4':
                  MenuProducao();
                 break;
+            case '5':
+                IniciarProduto();
+                break;
 
             case '7':
                 MenuVenda();
@@ -689,14 +692,14 @@ void IniciarMateriaPrima()
                         if (opcao[0] == 'N')
                         {
                             Console.WriteLine("\nVoltando...");
-                            Thread.Sleep(2000);
+                            Thread.Sleep(1000);
                             Console.Clear();
                             break;
                         }
                     }
 
                     Console.WriteLine("\nOpcao inválida. Voltando...");
-                    Thread.Sleep(2000);
+                    Thread.Sleep(1000);
                     Console.Clear();
                     break;
 
@@ -729,14 +732,14 @@ void IniciarMateriaPrima()
                         if (opcao[0] == 'N')
                         {
                             Console.WriteLine("\nVoltando...");
-                            Thread.Sleep(2000);
+                            Thread.Sleep(1000);
                             Console.Clear();
                             break;
                         }
 
                     }
                     Console.WriteLine("\nOpcao inválida. Voltando...");
-                    Thread.Sleep(2000);
+                    Thread.Sleep(1000);
                     Console.Clear();
                     break;
 
@@ -847,7 +850,7 @@ void IniciarMateriaPrima()
                         if (opcao[0] == 'N')
                         {
                             Console.WriteLine("\nVoltando...");
-                            Thread.Sleep(2000);
+                            Thread.Sleep(1000);
                             Console.Clear();
                             break;
                         }
@@ -855,7 +858,7 @@ void IniciarMateriaPrima()
                     }
 
                     Console.WriteLine("\nOpcao inválida. Voltando...");
-                    Thread.Sleep(2000);
+                    Thread.Sleep(1000);
                     Console.Clear();
                     break;
 
@@ -902,14 +905,14 @@ void IniciarMateriaPrima()
                                 if (opcao[0] == 'N')
                                 {
                                     Console.WriteLine("\nVoltando...");
-                                    Thread.Sleep(2000);
+                                    Thread.Sleep(1000);
                                     Console.Clear();
                                     break;
                                 }
                             }
 
                             Console.WriteLine("\nOpcao inválida. Voltando...");
-                            Thread.Sleep(2000);
+                            Thread.Sleep(1000);
                             Console.Clear();
                             break;
 
@@ -945,7 +948,7 @@ void IniciarMateriaPrima()
                                 if (opcao[0] == 'N')
                                 {
                                     Console.WriteLine("\nVoltando...");
-                                    Thread.Sleep(2000);
+                                    Thread.Sleep(1000);
                                     Console.Clear();
                                     break;
                                 }
@@ -953,20 +956,20 @@ void IniciarMateriaPrima()
                             }
 
                             Console.WriteLine("\nOpcao inválida. Voltando...");
-                            Thread.Sleep(2000);
+                            Thread.Sleep(1000);
                             Console.Clear();
                             break;
 
                         }
                         break;
                     case '0':
-                        Console.WriteLine("\nVoltando...");
-                        Thread.Sleep(2000);
-                        Console.Clear();
+                        //Console.WriteLine("\nVoltando...");
+                        //Thread.Sleep(2000);
+                        //Console.Clear();
                         break;
                     default:
                         Console.WriteLine("\nOpcao inválida. Voltando...");
-                        Thread.Sleep(2000);
+                        Thread.Sleep(1000);
                         Console.Clear();
                         break;
                 }
@@ -974,15 +977,15 @@ void IniciarMateriaPrima()
 
             case '0':
                 sair = true;
-                Console.WriteLine("\nVoltando...");
-                Thread.Sleep(2000);
-                Console.Clear();
+                //Console.WriteLine("\nVoltando...");
+                //Thread.Sleep(2000);
+                //Console.Clear();
                 break;
 
             default:
                 cabecalhoMenuMateriaPrima();
                 Console.WriteLine("\nOpção inválida! aguarde e tente novamente!\n");
-                Thread.Sleep(2000);
+                Thread.Sleep(1000);
                 break;
         }
     }
@@ -1001,6 +1004,431 @@ void IniciarMateriaPrima()
 
 }
 
+#endregion
+
+#region Produto
+void IniciarProduto()
+{
+    cabecalhoMenuProduto();
+    var menuProduto = new List<string>()
+    {
+        "1 - Cadastrar",
+        "2 - Buscar",
+        "3 - Listar todos",        
+        "4 - Editar",
+        "5 - Ativar/Inativar",
+        "0 - Voltar",
+    };
+
+    bool sair = false;
+    while (!sair)
+    {
+        cabecalhoMenuProduto();
+        switch (Utils.CriarMenu(menuProduto))
+        {
+            case '1': //cadastrar produto           
+                string nome;
+                decimal valorVenda;
+                while (true)
+                {
+                    while (true)
+                    {
+                        cabecalhoSubMenu("Cadastrar");
+                        Console.Write("Digite o nome do produto: ");
+                        nome = Console.ReadLine();
+                        nome = Regex.Replace(nome, @"\s+", " ").Trim();
+                        if (nome.Length >= 3)
+                            break;
+                        else
+                        {
+                            Console.Clear();
+                            Console.WriteLine("Nome Inválido! tente novamente (minimo 3 caracters)\n");
+                        }
+
+                    }
+
+                    while (true)
+                    {
+                        Console.Write("Digite o valor de venda do produto ex(12,90): ");
+                        string valorVendaString = Console.ReadLine();
+                        
+
+                        if (decimal.TryParse(valorVendaString, out decimal valor))
+                        {
+                            if(valor > 999.99m)
+                            {
+                                Console.WriteLine("\nValor acima do permitido (999,99)\n");
+                                continue;
+                            }
+                            if (valor < 00.01m)
+                            {
+                                Console.WriteLine("\nValor abaixo do permitido (00,01)\n");
+                                continue;
+                            }
+                            valorVenda = valor;
+                            break;
+                        }
+                        else
+                        {
+                            Console.WriteLine("Valor inválido!");
+                        }
+                    }
+
+                    Produto produto = new(nome,valorVenda);
+                    cabecalhoSubMenu("Cadastrar");
+                    Console.WriteLine("Produto cadastrado com sucesso!\n");
+                    Console.WriteLine(produto.ToString());
+
+                    Console.Write("Deseja cadastrar outro item? (S/N): ");
+                    string opcao = (Console.ReadLine()).ToUpper();
+                    if (opcao.Length > 0)
+                    {
+                        if (opcao[0] == 'S')
+                            continue;
+
+                        if (opcao[0] == 'N')
+                        {
+                            Console.WriteLine("\nVoltando...");
+                            Thread.Sleep(1000);
+                            Console.Clear();
+                            break;
+                        }
+                    }
+
+                    Console.WriteLine("\nOpcao inválida. Voltando...");
+                    Thread.Sleep(1000);
+                    Console.Clear();
+                    break;
+
+                }
+
+                break;
+            case '2': //buscar materia prima
+                while (true)
+                {
+                    cabecalhoSubMenu("Buscar");
+                    Console.Write("Digite o codigo de barras para buscar: ");
+                    var result = Produto.LocalizarPorCodigoDeBarras(Console.ReadLine());
+                    if (result.Count == 0)
+                    {
+                        Console.WriteLine("\nRegistro não encontrado.\n");
+                    }
+                    else
+                    {
+                        Console.Write(result[0].ToString());
+                    }
+                    Console.Write("\nDeseja buscar outro registro? (S/N): ");
+                    string opcao = (Console.ReadLine()).ToUpper();
+
+                    if (opcao.Length > 0)
+                    {
+                        if (opcao[0] == 'S')
+                            continue;
+
+                        if (opcao[0] == 'N')
+                        {
+                            Console.WriteLine("\nVoltando...");
+                            Thread.Sleep(1000);
+                            Console.Clear();
+                            break;
+                        }
+
+                    }
+                    Console.WriteLine("\nOpcao inválida. Voltando...");
+                    Thread.Sleep(1000);
+                    Console.Clear();
+                    break;
+                }
+                break;
+            case '3':
+                Utils.mostrarInformacoes(Produto.buscarTodosRegistros());
+                break;
+            case '4':
+                cabecalhoSubMenu("Editar");
+                var subMenuEditar = new List<string>()
+                {
+                    "1 - Nome",
+                    "2 - Valor de venda",
+                    "0 - Voltar",
+                };
+                switch (Utils.CriarMenu(subMenuEditar))
+                {
+                    case '1':
+                        while (true)
+                        {
+                            cabecalhoSubMenu("Editar");
+                            Console.Write("Digite o código de barras para editar: ");
+                            string codigoDeBarrasBusca = Console.ReadLine();
+                            var result = Produto.LocalizarPorCodigoDeBarras(codigoDeBarrasBusca);
+                            if (result.Count == 0)
+                            {
+                                Console.WriteLine("Registro não encontrado.\n");
+                            }
+                            else
+                            {
+                                string novoNome;
+                                cabecalhoSubMenu("Editar");
+                                Console.WriteLine("item a ser editado: " + result[0].ToString());
+                                while (true)
+                                {
+                                    Console.Write("Digite o novo nome: ");
+                                    novoNome = Console.ReadLine();
+                                    novoNome = Regex.Replace(novoNome, @"\s+", " ").Trim();
+                                    if (novoNome.Length >= 3)
+                                        break;
+                                    else
+                                    {
+                                        cabecalhoSubMenu("Editar");
+                                        Console.WriteLine("item a editar: " + result[0].ToString());
+                                        Console.WriteLine("Nome Inválido! tente novamente (minimo 3 caracters)\n");
+                                    }
+                                }
+                                Produto.EditarNomePorCodigoDeBarras(codigoDeBarrasBusca, novoNome);
+                                Console.WriteLine("\nItem editado com sucesso!\n");
+
+                            }
+                            Console.Write("Deseja editar outro registro? (S/N): ");
+                            string opcao = (Console.ReadLine()).ToUpper();
+                            if (opcao.Length > 0)
+                            {
+                                if (opcao[0] == 'S')
+                                    continue;
+
+                                if (opcao[0] == 'N')
+                                {
+                                    Console.WriteLine("\nVoltando...");
+                                    Thread.Sleep(1000);
+                                    Console.Clear();
+                                    break;
+                                }
+
+                            }
+
+                            Console.WriteLine("\nOpcao inválida. Voltando...");
+                            Thread.Sleep(1000);
+                            Console.Clear();
+                            break;
+
+                        }
+                        break;
+                    case '2':
+                        while (true)
+                        {
+                            cabecalhoSubMenu("Editar");
+                            Console.Write("Digite o código de barras para editar: ");
+                            string codigoDeBarrasBusca = Console.ReadLine();
+                            var result = Produto.LocalizarPorCodigoDeBarras(codigoDeBarrasBusca);
+                            if (result.Count == 0)
+                            {
+                                Console.WriteLine("Registro não encontrado.\n");
+                            }
+                            else
+                            {
+                                decimal valorVenda2;
+                                cabecalhoSubMenu("Editar");
+                                Console.WriteLine("item a ser editado: " + result[0].ToString());
+
+                                while (true)
+                                {
+                                    Console.Write("Digite o valor de venda do produto ex(12,90): ");
+                                    string valorVendaString = Console.ReadLine();
+
+
+                                    if (decimal.TryParse(valorVendaString, out decimal valor))
+                                    {
+                                        if (valor > 999.99m)
+                                        {
+                                            Console.WriteLine("\nValor acima do permitido (999,99)\n");
+                                            continue;
+                                        }
+                                        if (valor < 00.01m)
+                                        {
+                                            Console.WriteLine("\nValor abaixo do permitido (00,01)\n");
+                                            continue;
+                                        }
+                                        valorVenda2 = valor;
+                                        break;
+                                    }
+                                    else
+                                    {
+                                        Console.WriteLine("Valor inválido!");
+                                    }
+                                }
+                                Produto.EditarValorDeVendaPorCodigoDeBarras(codigoDeBarrasBusca, valorVenda2);
+                                Console.WriteLine("\nItem editado com sucesso!\n");
+
+                            }
+                            Console.Write("Deseja editar outro registro? (S/N): ");
+                            string opcao = (Console.ReadLine()).ToUpper();
+                            if (opcao.Length > 0)
+                            {
+                                if (opcao[0] == 'S')
+                                    continue;
+
+                                if (opcao[0] == 'N')
+                                {
+                                    Console.WriteLine("\nVoltando...");
+                                    Thread.Sleep(1000);
+                                    Console.Clear();
+                                    break;
+                                }
+
+                            }
+
+                            Console.WriteLine("\nOpcao inválida. Voltando...");
+                            Thread.Sleep(1000);
+                            Console.Clear();
+                            break;
+
+                        }
+                        break;
+                    case '0':
+                        //Console.WriteLine("\nVoltando...");
+                        //Thread.Sleep(2000);
+                        //Console.Clear();
+                        break;
+                    default:
+                        Console.WriteLine("\nOpcao inválida. Voltando...");
+                        Thread.Sleep(1000);
+                        Console.Clear();
+                        break;
+                }
+
+                break;
+            case '5':
+                cabecalhoSubMenu("Ativar/Inativar");
+                var subMenuAtivarInativar = new List<string>()
+                {
+                    "1 - Ativar",
+                    "2 - Inativar",
+                    "0 - Voltar",
+                };
+                switch (Utils.CriarMenu(subMenuAtivarInativar))
+                {
+                    case '1':
+                        while (true)
+                        {
+                            cabecalhoSubMenu("Ativar");
+                            Console.Write("Digite o codigo de barras para ativar: ");
+                            string codigoDeBarrasBusca = Console.ReadLine();
+                            var result = Produto.LocalizarPorCodigoDeBarras(codigoDeBarrasBusca);
+                            if (result.Count == 0)
+                            {
+                                Console.WriteLine("Registro não encontrado.\n");
+                            }
+                            else
+                            {
+                                cabecalhoSubMenu("Ativar");
+
+                                Produto.AtivarItem(codigoDeBarrasBusca);
+                                Console.WriteLine(result[0].ToString());
+                                Console.WriteLine("Nova situação: A");
+                            }
+                            Console.Write("Deseja ativar outro registro? (S/N): ");
+                            string opcao = (Console.ReadLine()).ToUpper();
+                            if (opcao.Length > 0)
+                            {
+                                if (opcao[0] == 'S')
+                                    continue;
+
+                                if (opcao[0] == 'N')
+                                {
+                                    Console.WriteLine("\nVoltando...");
+                                    Thread.Sleep(1000);
+                                    Console.Clear();
+                                    break;
+                                }
+                            }
+
+                            Console.WriteLine("\nOpcao inválida. Voltando...");
+                            Thread.Sleep(1000);
+                            Console.Clear();
+                            break;
+
+                        }
+                        break;
+                    case '2':
+                        while (true)
+                        {
+                            cabecalhoSubMenu("Inativar");
+                            Console.Write("Digite o código de barras para inativar: ");
+                            string codigoDeBarrasBusca = Console.ReadLine();
+                            var result = Produto.LocalizarPorCodigoDeBarras(codigoDeBarrasBusca);
+                            if (result.Count == 0)
+                            {
+                                Console.WriteLine("Registro não encontrado.\n");
+                            }
+                            else
+                            {
+                                cabecalhoSubMenu("Inativar");
+
+                                Produto.InativarItem(codigoDeBarrasBusca);
+                                Console.WriteLine(result[0].ToString());
+                                Console.WriteLine("Nova situação: I");
+                            }
+                            Console.Write("Deseja inativar outro registro? (S/N): ");
+                            string opcao = (Console.ReadLine()).ToUpper();
+                            if (opcao.Length > 0)
+                            {
+                                if (opcao[0] == 'S')
+                                    continue;
+
+                                if (opcao[0] == 'N')
+                                {
+                                    Console.WriteLine("\nVoltando...");
+                                    Thread.Sleep(1000);
+                                    Console.Clear();
+                                    break;
+                                }
+
+                            }
+
+                            Console.WriteLine("\nOpcao inválida. Voltando...");
+                            Thread.Sleep(1000);
+                            Console.Clear();
+                            break;
+
+                        }
+                        break;
+                    case '0':
+                        //Console.WriteLine("\nVoltando...");
+                        //Thread.Sleep(2000);
+                        //Console.Clear();
+                        break;
+                    default:
+                        Console.WriteLine("\nOpcao inválida. Voltando...");
+                        Thread.Sleep(1000);
+                        Console.Clear();
+                        break;
+                }
+                break;
+            case '0':
+                sair = true;
+                //Console.WriteLine("\nVoltando...");
+                //Thread.Sleep(1000);
+                //Console.Clear();
+                break;
+            default:
+                cabecalhoMenuProduto();
+                Console.WriteLine("\nOpção inválida! aguarde e tente novamente!\n");
+                Thread.Sleep(1000);
+                break;
+
+        }
+
+    }
+
+    void cabecalhoMenuProduto()
+    {
+        Console.Clear();
+        Console.WriteLine("\n-------------------PRODUTO-------------------\n");
+    }
+    void cabecalhoSubMenu(string span)
+    {
+        cabecalhoMenuProduto();
+        Console.WriteLine($"\t{span}\n");
+    }
+}
 #endregion
 
 #region Produção
