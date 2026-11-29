@@ -1,14 +1,27 @@
-﻿public class Cliente(string cpf, string nome, DateOnly dataNascimento, char sexo, ESituacao situacao)
+﻿using System.Security.Cryptography;
+
+public class Cliente
 {
-    public string Cpf { get; private set; } = cpf;
-    public string Nome { get; private set; } = nome;
-    public DateOnly DataNascimento { get; private set; } = dataNascimento;
-    public DateOnly UltimaCompra = DateOnly.FromDateTime(DateTime.Today);
-    public DateOnly DataCadastro { get; private set; } = DateOnly.FromDateTime(DateTime.Today);
-    public char Sexo { get; private set; } = char.ToUpper(sexo);
+    public string Cpf { get; private set; }
+    public string Nome { get; private set; }
+    public DateOnly DataNascimento { get; private set; }
+    public DateOnly UltimaCompra { get; private set; }
+    public DateOnly DataCadastro { get; private set; }
+    public char Sexo { get; private set; }
     public ESituacao Situacao { get; set; }
 
-    public Cliente(string cpf) : this(cpf, string.Empty, default, ' ', 0)
+    public Cliente(string cpf, string nome, DateOnly dataNascimento, char sexo, ESituacao situacao)
+    {
+        this.Cpf = cpf;
+        this.Nome = nome;
+        this.DataNascimento = dataNascimento;
+        this.UltimaCompra = DateOnly.FromDateTime(DateTime.Today);
+        this.DataCadastro = DateOnly.FromDateTime(DateTime.Today);
+        this.Sexo = char.ToUpper(sexo);
+        this.Situacao = situacao;
+    }
+
+    public Cliente(string cpf)
     {
         this.Cpf = cpf;
     }
@@ -85,28 +98,7 @@
         return false;
 
     }// verifica se sexo recebeu M ou F e retorna true caso sim, senão retorna false
-    public ESituacao ValidaSituacao(ESituacao situacao, char status)
-    {
-        if (status == 'A')
-        {
-            return situacao = (ESituacao)status;
-        }
-        else
-        {
-            return situacao = (ESituacao)'I';
-        }
-    }
-    //public static bool ValidaCPFCadastrado(List<Cliente> clientes, string cpf)
-    //{
-    //    Cliente? cliente = clientes.Find(c => c.Cpf == cpf);
 
-    //    if (cliente is null) // se o cliente for nulo
-    //    {
-    //        return true; //retorna true se o cliente não está cadastrado
-    //    }
-    //    else
-    //        return false; //retorna false se ele já está cadastrado
-    //}
 
 
     //ALTERAÇÃO DE DADOS
@@ -148,18 +140,6 @@
         }
 
     }
-    public ESituacao AlterarSituacao(ESituacao situacao)
-    {
-        if (situacao == (ESituacao)'A')
-        {
-            return situacao = (ESituacao)'I';
-        }
-        else
-        {
-            return situacao = (ESituacao)'A';
-        }
-
-    }
 
     //ADIÇÃO E REMOÇÃO 
     public static bool AdicionaInadimplentes(List<Cliente> clientes, List<Cliente> inadimplentes, string cpf)
@@ -168,11 +148,13 @@
         {
             if (inadimplentes.Find(c => c.Cpf == cpf) is null) //receba um cliente c e retorne se o CPF dele é igual ao CPF procurado, se for nulo é porque ele não está na lista de inadimplentes.
             {
-                Cliente? cliente = clientes.Find(c => c.Cpf == cpf); // cria um objeto do tipo cliente e irá receber os dados do objeto com o cpf 
+
+                Cliente? cliente = clientes.Find(c => c.Cpf == cpf); // cria um objeto do tipo cliente e irá receber os dados do objeto com o cpf
 
                 if (cliente is not null) // se existir na lista de cliente ele adiciona na lista de inadimplentes 
                 {
-                    inadimplentes.Add(cliente);
+                    Cliente inadimplente = new Cliente(cliente.Cpf);
+                    inadimplentes.Add(inadimplente);
                     return true;
                 }
                 else
@@ -195,7 +177,6 @@
         return false;
 
     } // Adiciona um CPF na lista de inadimplente
-
     public static List<Cliente> AdicionaClientes(List<Cliente> clientes)
     {
 
@@ -216,13 +197,14 @@
         {
             Console.WriteLine("Digite seu CPF:");
             cpf = Console.ReadLine();
+            cpf = Utils.FormatarCPFCNPJ(cpf);
 
             if (!Utils.ValidarCPF(cpf))
             {
                 Console.WriteLine("CPF digitado está incorreto.");
                 cpf = null;
             }
-            else if (!Utils.ValidaCPFCadastrado(clientes, cpf))
+            else if (Utils.ValidaCPFCadastrado(clientes, cpf))
             {
                 Console.WriteLine("CPF já cadastrado no sistema.");
                 cpf = null;
@@ -275,9 +257,9 @@
 
             status = char.ToUpper(status);
 
-            situacao = (ESituacao)status;
+            situacao = (ESituacao)status; // Converte o char para o tipo ESituacao
 
-            situacaoValida = Enum.IsDefined(typeof(ESituacao), situacao);
+            situacaoValida = Enum.IsDefined(typeof(ESituacao), situacao); //Verifica se o valor existe dentro do enum ESituacao
 
             if (!situacaoValida)
             {
@@ -324,8 +306,6 @@
             return null;
         }
     }
-
-
     public static void ListaInadimplente(List<Cliente> clientes, List<Cliente> inadimplentes, string cpf)
     {
         try
@@ -348,8 +328,6 @@
         }
 
     }
-
-
     public static void ExibirCliente(Cliente cliente)
     {
         Console.WriteLine("======================================");
@@ -361,6 +339,8 @@
         Console.WriteLine($"Sexo: {cliente.Sexo}");
         Console.WriteLine($"Situação: {cliente.Situacao}");
         Console.WriteLine("======================================");
+        Console.WriteLine("Pressione qualquer tecla para continuar...");
+        Console.ReadKey();
     } // Necessario passar o parametro de cliente que deseja exibir
 
     // LISTAS
@@ -374,7 +354,7 @@
             {
                 foreach (var cliente in File.ReadAllLines(diretorio))
                 {
-                    if (cliente.Length != 93)
+                    if (cliente.Length > 100)
                     {
                         Console.WriteLine("Registro inválido.");
                         continue;
@@ -419,10 +399,9 @@
 
         try
         {
-
             foreach (var cliente in File.ReadAllLines(diretorio))
             {
-                if (cliente.Length != 92)
+                if (cliente.Length > 11)
                 {
                     Console.WriteLine("Registro inválido.");
                     continue;
@@ -465,6 +444,27 @@
             Console.WriteLine($"Ocorreu um erro ao salvar os contatos: {e.Message}");
         }
     }
+    public static void SalvarListasInadimplente(List<Cliente> inadimplente, string arquivo) // Serve para qualquer lista basta trocar a lista no parametro
+    {
+        try
+        {
+            var diretorio = Utils.ValidarCaminhoArquivo(arquivo);
+
+            using (var sw = new StreamWriter(diretorio))
+            {
+                foreach (var cliente in inadimplente)
+                {
+                    string cpf = cliente.Cpf;
+                    sw.WriteLine(cliente.ToFile(cpf));
+                }
+            }
+            Console.WriteLine("Arquivo foi salvo com sucesso");
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine($"Ocorreu um erro ao salvar os contatos: {e.Message}");
+        }
+    }
 
     //FORMATAÇÃO PARA ARQUIVO
     public string ToFile()
@@ -477,6 +477,11 @@
             $"{DataCadastro.ToString("dd/MM/yyyy")}" +
             $"{Sexo}" +
             $"{Situacao}";
+    }
+
+    public string ToFile(string cpf)
+    {
+        return $"{Cpf.PadRight(11, ' ')}";
     }
 
     public override string ToString()

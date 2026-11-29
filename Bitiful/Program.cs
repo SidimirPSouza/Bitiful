@@ -35,7 +35,7 @@ void Iniciar()
                 break;
 
             case '4':
-                 MenuProducao();
+                MenuProducao();
                 break;
 
             case '7':
@@ -85,17 +85,25 @@ void IniciarClientes()
             while (string.IsNullOrEmpty(cpf))
             {
                 Console.Clear();
+                Console.WriteLine("Se deseja sair digite 0");
                 Console.WriteLine("Digite o CPF do cliente que deseja buscar:");
                 cpf = Utils.FormatarCPFCNPJ(Console.ReadLine());
 
-                if (!Utils.ValidaCPFCadastrado(clientes, cpf) && Utils.ValidarCPF(cpf))
+                if (cpf == "0")
+                {
+                    IniciarClientes();
+                    return;
+                }
+                else if (!Utils.ValidaCPFCadastrado(clientes, cpf) || !Utils.ValidarCPF(cpf))
                 {
                     cpf = string.Empty;
                     Console.WriteLine("CPF inválido ou não cadastrado!");
                 }
+
             }
             cliente = clientes.Find(c => c.Cpf == cpf);
             Cliente.ExibirCliente(Cliente.BuscaCliente(clientes, cpf));
+            IniciarClientes();
             break;
 
         case '3':
@@ -112,17 +120,23 @@ void IniciarClientes()
             while (string.IsNullOrEmpty(cpf))
             {
                 Console.Clear();
+                Console.WriteLine("Se deseja sair digite 0");
                 Console.WriteLine("Digite o CPF do cliente que deseja alterar a situação:");
                 cpf = Utils.FormatarCPFCNPJ(Console.ReadLine());
-                if (!Utils.ValidaCPFCadastrado(clientes, cpf) && Utils.ValidarCPF(cpf))
+                if (cpf == "0")
+                {
+                    IniciarClientes();
+                }
+                else if (!Utils.ValidaCPFCadastrado(clientes, cpf) && Utils.ValidarCPF(cpf))
                 {
                     cpf = string.Empty;
                     Console.WriteLine("CPF inválido ou não cadastrado!");
                 }
+
             }
             cliente = clientes.Find(c => c.Cpf == cpf);
-            var situacao = cliente.Situacao;
-            cliente.AlterarSituacao(situacao);
+            Utils.AlterarSituacao(cliente);
+            Cliente.SalvarListas(clientes, arquivo);
             Console.WriteLine("Situação foi alterado com sucesso!");
             break;
 
@@ -161,37 +175,59 @@ void Inadimplente(List<Cliente> clientes, List<Cliente> inadimplentes, string ar
             while (string.IsNullOrEmpty(cpf))
             {
                 Console.Clear();
+                Console.WriteLine("Se deseja sair digite 0");
                 Console.WriteLine("Digite o CPF do cliente que deseja buscar:");
                 cpf = Utils.FormatarCPFCNPJ(Console.ReadLine());
 
-                if (!Utils.ValidaCPFCadastrado(clientes, cpf) && Utils.ValidarCPF(cpf))
+                if (cpf == "0")
+                {
+                    Console.Clear();
+                    Inadimplente(clientes, inadimplentes, arquivo);
+                    
+                }
+                else if (!Utils.ValidaCPFCadastrado(clientes, cpf) && Utils.ValidarCPF(cpf))
                 {
                     cpf = string.Empty;
                     Console.WriteLine("CPF inválido ou não cadastrado!");
                 }
+
             }
             Cliente.AdicionaInadimplentes(clientes, inadimplentes, cpf);
             Console.WriteLine("Cliente inadimplente adicionado com sucesso!");
-            Cliente.SalvarListas(inadimplentes, arquivo);
+            Console.WriteLine("Pressione qualquer tecla para continuar...");
+            Console.ReadKey();
+            Cliente.SalvarListasInadimplente(inadimplentes, arquivo);
+            Inadimplente(clientes, inadimplentes, arquivo);
+
             break;
 
         case '2':
             while (string.IsNullOrEmpty(cpf))
             {
                 Console.Clear();
-                Console.WriteLine("Digite o CPF do cliente que deseja buscar:");
+                Console.WriteLine("Se deseja sair digite 0");
+                Console.WriteLine("Digite o CPF do cliente que deseja Remover:");
                 cpf = Utils.FormatarCPFCNPJ(Console.ReadLine());
 
-                if (!Utils.ValidaCPFCadastrado(clientes, cpf) && Utils.ValidarCPF(cpf))
+                if (cpf == "0")
+                {
+                    Console.Clear();
+                    Inadimplente(clientes, inadimplentes, arquivo);
+                }
+                else if (!Utils.ValidaCPFCadastrado(clientes, cpf) && Utils.ValidarCPF(cpf))
                 {
                     cpf = string.Empty;
                     Console.WriteLine("CPF inválido ou não cadastrado!");
                 }
+
             }
 
             Cliente.RemoveCliente(inadimplentes, cpf);
             Console.WriteLine("Cliente inadimplente removido com sucesso!");
+            Console.WriteLine("Pressione qualquer tecla para continuar...");
+            Console.ReadKey();
             Cliente.SalvarListas(inadimplentes, arquivo);
+            Inadimplente(clientes, inadimplentes, arquivo);
 
             break;
 
@@ -199,16 +235,27 @@ void Inadimplente(List<Cliente> clientes, List<Cliente> inadimplentes, string ar
             while (string.IsNullOrEmpty(cpf))
             {
                 Console.Clear();
+                Console.WriteLine("Se deseja sair digite 0");
                 Console.WriteLine("Digite o CPF do cliente que deseja buscar:");
                 cpf = Utils.FormatarCPFCNPJ(Console.ReadLine());
 
-                if (!Utils.ValidaCPFCadastrado(clientes, cpf) && Utils.ValidarCPF(cpf))
+                if (cpf == "0")
+                {
+                    Console.Clear();
+                    Inadimplente(clientes, inadimplentes, arquivo);
+                }
+                else if (!Utils.ValidaCPFCadastrado(clientes, cpf) && Utils.ValidarCPF(cpf))
                 {
                     cpf = string.Empty;
                     Console.WriteLine("CPF inválido ou não cadastrado!");
                 }
+
+
             }
             Cliente.ListaInadimplente(clientes, inadimplentes, cpf);
+            Console.Clear();
+            Inadimplente(clientes, inadimplentes, arquivo);
+
             break;
 
         case '4':
@@ -219,6 +266,9 @@ void Inadimplente(List<Cliente> clientes, List<Cliente> inadimplentes, string ar
                 listagem.Add(cliente);
             }
             Utils.mostrarInformacoes(listagem);
+            Console.WriteLine("Pressione qualquer tecla para continuar...");
+            Console.ReadKey();
+            Inadimplente(clientes, inadimplentes, arquivo);
             break;
 
         case '0':
@@ -252,8 +302,16 @@ void AlterarCliente(List<Cliente> clientes, string arquivo, string? cpf)
         do
         {
             Console.Clear();
+            Console.WriteLine("Digite 0 para cancelar");
             Console.WriteLine("Digite o CPF do cliente que deseja alterar");
             cpf = Utils.FormatarCPFCNPJ(Console.ReadLine());
+
+            if (cpf == "0")
+            {
+                IniciarClientes();
+                return;
+            }
+
         } while (!Utils.ValidarCPF(cpf) && Utils.ValidaCPFCadastrado(clientes, cpf));
     }
     Cliente? cliente = clientes.Find(c => c.Cpf == cpf);
@@ -264,26 +322,45 @@ void AlterarCliente(List<Cliente> clientes, string arquivo, string? cpf)
             do
             {
                 Console.Clear();
-                Console.WriteLine("Digite o novo nome");
+                Console.WriteLine("Digite 0 para cancelar");
+                Console.Write("Digite o novo nome:");
                 nome = Console.ReadLine();
+                if (nome == "0")
+                {
+                    AlterarCliente(clientes, arquivo, cpf);
+                    return;
+                }
             } while (!Cliente.ValidaNome(nome));
-            Console.ReadLine();
+
             cliente.AlterarNome(nome);
+            Console.WriteLine("Pressione qualquer tecla para continuar...");
+            Console.ReadKey();
             Console.Clear();
             AlterarCliente(clientes, arquivo, cpf);
             break;
 
-        case '2':
+        case '2'://FEITO COM AJUDA DO CHATGPT
             DateOnly nasc;
             bool conversao;
+            string[] formatos = { "dd/MM/yyyy", "ddMMyyyy" };
+
             do
             {
                 Console.Clear();
-                string[] formatos = { "dd/MM/yyyy", "ddMMyyyy" };
-                Console.WriteLine("Digite a nova data de nascimento");
-                conversao = DateOnly.TryParseExact(Console.ReadLine(), formatos, CultureInfo.InvariantCulture, DateTimeStyles.None, out nasc); // utilizado o chat gpt para me ajudar a validar a data de nascimento, pois estava dando erro ao digitar a data sem as barras
+                Console.WriteLine("Digite 0 para cancelar");
+                Console.Write("Digite a nova data de nascimento (DD/MM/AAAA):");
+                string entrada = Console.ReadLine() ?? string.Empty;
+                if (entrada == "0")
+                {
+                    AlterarCliente(clientes, arquivo, cpf);
+                    return;
+                }
+                conversao = DateOnly.TryParseExact(entrada,formatos,CultureInfo.InvariantCulture,DateTimeStyles.None,out nasc);
             } while (!conversao || !Cliente.ValidaDataNascimento(nasc));
 
+            Console.WriteLine("Pressione qualquer tecla para continuar...");
+            Console.ReadKey();
+            Console.Clear();
             cliente.AlterarDataNascimento(nasc);
             AlterarCliente(clientes, arquivo, cpf);
             break;
@@ -293,11 +370,20 @@ void AlterarCliente(List<Cliente> clientes, string arquivo, string? cpf)
             do
             {
                 Console.Clear();
-                Console.WriteLine("Digite o novo sexo");
+                Console.WriteLine("Digite 0 para cancelar");
+                Console.Write("Digite o novo sexo (M/F):");
                 char.TryParse(Console.ReadLine(), out sexo);
-                sexo = char.ToUpper(sexo);
 
+                if (sexo == '0')
+                {
+                    AlterarCliente(clientes, arquivo, cpf);
+                    return;
+                }
+                sexo = char.ToUpper(sexo);
             } while (!Cliente.ValidaSexo(sexo));
+            Console.WriteLine("Pressione qualquer tecla para continuar...");
+            Console.ReadKey();
+            Console.Clear();
             cliente.AlterarSexo(sexo);
             AlterarCliente(clientes, arquivo, cpf);
             break;

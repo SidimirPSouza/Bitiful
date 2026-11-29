@@ -76,10 +76,10 @@ internal static class Utils
 
         if (cliente is null) // se o cliente for nulo
         {
-            return true; //retorna true se o cliente não está cadastrado
+            return false; //retorna false se o cliente não está cadastrado
         }
         else
-            return false; //retorna false se ele já está cadastrado
+            return true; //retorna true se ele já está cadastrado 
     }
 
     public static bool ValidaCNPJCadastrado(string cnpj, List<Fornecedor> fornecedores)
@@ -128,12 +128,17 @@ internal static class Utils
         return false;
     }
 
-    internal static ESituacao ValidaSituacao(ESituacao situacao, char status)
+    public static void AlterarSituacao(Cliente cliente)
     {
-        if (status == 'A')
-            return situacao = (ESituacao)status;
-        else
-            return situacao = (ESituacao)'I';
+
+        if (cliente.Situacao == ESituacao.Ativo)
+        {
+            cliente.Situacao = ESituacao.Inativo;
+        }
+        else if (cliente.Situacao == ESituacao.Inativo)
+        {
+            cliente.Situacao = ESituacao.Ativo;
+        }
     }
 
     //internal static bool ValidarData(string cpf)
