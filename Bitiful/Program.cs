@@ -1,6 +1,7 @@
 using Microsoft.VisualBasic;
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 
 var menu = new List<string>()
 {
@@ -16,10 +17,9 @@ var menu = new List<string>()
 
 void Iniciar()
 {
-    Console.Clear();
     while (true)
     {
-
+        cabecalhoMenuPrincipal();
         switch (Utils.CriarMenu(menu))
         {
             case '1':
@@ -31,7 +31,7 @@ void Iniciar()
                 break;
 
             case '3':
-                Console.WriteLine("Opção inválida!");
+                IniciarMateriaPrima();
                 break;
 
             case '4':
@@ -633,6 +633,374 @@ void AlterarFornecedor(List<Fornecedor> fornecedores, string arquivo, string? cn
 //    "4 - Ativar/Inativar Materia Prima",
 //    "0 - Voltar",
 //};
+
+void IniciarMateriaPrima()
+{
+    cabecalhoMenuMateriaPrima();
+    var menuMateriaPrima = new List<string>()
+    {
+        "1 - Cadastrar",
+        "2 - Buscar",
+        "3 - Listar ativos",
+        "4 - Listar inativos",
+        "5 - Listar todos",
+        "6 - Editar",
+        "7 - Ativar/Inativar",
+        "0 - Voltar",
+    };
+
+    bool sair = false;
+    while (!sair)
+    {
+        cabecalhoMenuMateriaPrima();
+        switch (Utils.CriarMenu(menuMateriaPrima))
+        {
+            case '1': //cadastrar materia prima            
+                string nome;
+                while (true)
+                {
+                    while (true)
+                    {
+                        cabecalhoSubMenu("Cadastrar");
+                        Console.Write("Digite o nome da materia prima: ");
+                        nome = Console.ReadLine();
+                        nome = Regex.Replace(nome, @"\s+", " ").Trim();
+                        if (nome.Length >= 3)
+                            break;
+                        else
+                        {
+                            Console.Clear();
+                            Console.WriteLine("Nome Inválido! tente novamente (minimo 3 caracters)\n");
+                        }
+
+                    }
+                    MateriaPrima materiaPrima = new(nome);
+                    cabecalhoSubMenu("Cadastrar");
+                    Console.WriteLine("Materia Prima cadastrada com sucesso!\n");
+                    Console.WriteLine(materiaPrima.ToString());
+
+                    Console.Write("Deseja cadastrar outro item? (S/N): ");
+                    string opcao = (Console.ReadLine()).ToUpper();
+                    if (opcao.Length > 0)
+                    {
+                        if (opcao[0] == 'S')
+                            continue;
+
+                        if (opcao[0] == 'N')
+                        {
+                            Console.WriteLine("\nVoltando...");
+                            Thread.Sleep(2000);
+                            Console.Clear();
+                            break;
+                        }
+                    }
+
+                    Console.WriteLine("\nOpcao inválida. Voltando...");
+                    Thread.Sleep(2000);
+                    Console.Clear();
+                    break;
+
+                }
+
+                break;
+
+            case '2': //buscar materia prima
+                while (true)
+                {
+                    cabecalhoSubMenu("Buscar");
+                    Console.Write("Digite a chave para buscar. (ex: MP0000): ");
+                    var result = MateriaPrima.LocalizarPorChaveString(Console.ReadLine());
+                    if (result.Count == 0)
+                    {
+                        Console.WriteLine("\nRegistro não encontrado.\n");
+                    }
+                    else
+                    {
+                        Console.Write(result[0].ToString());
+                    }
+                    Console.Write("\nDeseja buscar outro registro? (S/N): ");
+                    string opcao = (Console.ReadLine()).ToUpper();
+
+                    if (opcao.Length > 0)
+                    {
+                        if (opcao[0] == 'S')
+                            continue;
+
+                        if (opcao[0] == 'N')
+                        {
+                            Console.WriteLine("\nVoltando...");
+                            Thread.Sleep(2000);
+                            Console.Clear();
+                            break;
+                        }
+
+                    }
+                    Console.WriteLine("\nOpcao inválida. Voltando...");
+                    Thread.Sleep(2000);
+                    Console.Clear();
+                    break;
+
+
+
+                }
+                break;
+
+            case '3':// Listar Materia Prima Ativas
+                cabecalhoSubMenu("Lista ativos");
+                List<MateriaPrima> listaMP1 = MateriaPrima.buscarRegistrosAtivos();
+                if (listaMP1.Count == 0)
+                {
+                    Console.WriteLine("Não contém registros ativos\n");
+                }
+                else
+                {
+                    foreach (var item in listaMP1)
+                    {
+                        Console.WriteLine(item.ToString());
+                    }
+                }
+                Console.WriteLine("Pressione qualquer tecla para voltar...");
+                Console.ReadKey();
+                Console.Clear();
+                break;
+
+            case '4':// Listar Materia Prima Inativas
+                cabecalhoSubMenu("Lista inativos");
+                List<MateriaPrima> listaMP2 = MateriaPrima.buscarRegistrosInativos();
+                if (listaMP2.Count == 0)
+                {
+                    Console.WriteLine("Não contém registros inativos\n");
+                }
+                else
+                {
+                    foreach (var item in listaMP2)
+                    {
+                        Console.WriteLine(item.ToString());
+                    }
+                }
+                Console.WriteLine("Pressione qualquer tecla para voltar...");
+                Console.ReadKey();
+                Console.Clear();
+                break;
+
+            case '5':// Listar Todas Materia Prima
+                cabecalhoSubMenu("Lista todos");
+                List<MateriaPrima> listaMP3 = MateriaPrima.buscarTodosRegistros();
+                if (listaMP3.Count == 0)
+                {
+                    Console.WriteLine("Não contém registros\n");
+                }
+                else
+                {
+                    foreach (var item in listaMP3)
+                    {
+                        Console.WriteLine(item.ToString());
+                    }
+                }
+                Console.WriteLine("Pressione qualquer tecla para voltar...");
+                Console.ReadKey();
+                Console.Clear();
+
+                break;
+
+            case '6':
+                while (true)
+                {
+                    cabecalhoSubMenu("Editar");
+                    Console.Write("Digite a chave para editar. (ex: MP0000): ");
+                    string idBusca = Console.ReadLine();
+                    var result = MateriaPrima.LocalizarPorChaveString(idBusca);
+                    if (result.Count == 0)
+                    {
+                        Console.WriteLine("Registro não encontrado.\n");
+                    }
+                    else
+                    {
+                        string novoNome;
+                        cabecalhoSubMenu("Editar");
+                        Console.WriteLine("item a ser editado: " + result[0].ToString());
+                        while (true)
+                        {
+                            Console.Write("Digite o novo nome: ");
+                            novoNome = Console.ReadLine();
+                            novoNome = Regex.Replace(novoNome, @"\s+", " ").Trim();
+                            if (novoNome.Length >= 3)
+                                break;
+                            else
+                            {
+                                cabecalhoSubMenu("Editar");
+                                Console.WriteLine("item a editar: " + result[0].ToString());
+                                Console.WriteLine("Nome Inválido! tente novamente (minimo 3 caracters)\n");
+                            }
+                        }
+                        MateriaPrima.EditarNomePorChaveString(idBusca, novoNome);
+                        Console.WriteLine("\nItem editado com sucesso!\n");
+
+                    }
+                    Console.Write("Deseja editar outro registro? (S/N): ");
+                    string opcao = (Console.ReadLine()).ToUpper();
+                    if (opcao.Length > 0)
+                    {
+                        if (opcao[0] == 'S')
+                            continue;
+
+                        if (opcao[0] == 'N')
+                        {
+                            Console.WriteLine("\nVoltando...");
+                            Thread.Sleep(2000);
+                            Console.Clear();
+                            break;
+                        }
+
+                    }
+
+                    Console.WriteLine("\nOpcao inválida. Voltando...");
+                    Thread.Sleep(2000);
+                    Console.Clear();
+                    break;
+
+                }
+                break;
+
+            case '7':
+                cabecalhoSubMenu("Ativar/Inativar");
+                var subMenuAtivarInativar = new List<string>()
+                {
+                    "1 - Ativar",
+                    "2 - Inativar",
+                    "0 - Voltar",
+                };
+                switch (Utils.CriarMenu(subMenuAtivarInativar))
+                {
+                    case '1':
+                        while (true)
+                        {
+                            cabecalhoSubMenu("Ativar");
+                            Console.Write("Digite a chave para ativar. (ex: MP0000): ");
+                            string idBusca = Console.ReadLine();
+                            var result = MateriaPrima.LocalizarPorChaveString(idBusca);
+                            if (result.Count == 0)
+                            {
+                                Console.WriteLine("Registro não encontrado.\n");
+                            }
+                            else
+                            {
+                                int idInt = int.Parse(idBusca.Substring(2, 4));
+                                cabecalhoSubMenu("Ativar");
+
+                                MateriaPrima.AtivarItem(idInt);
+                                Console.WriteLine(result[0].ToString());
+                                Console.WriteLine("Nova situação: A");
+                            }
+                            Console.Write("Deseja ativar outro registro? (S/N): ");
+                            string opcao = (Console.ReadLine()).ToUpper();
+                            if (opcao.Length > 0)
+                            {
+                                if (opcao[0] == 'S')
+                                    continue;
+
+                                if (opcao[0] == 'N')
+                                {
+                                    Console.WriteLine("\nVoltando...");
+                                    Thread.Sleep(2000);
+                                    Console.Clear();
+                                    break;
+                                }
+                            }
+
+                            Console.WriteLine("\nOpcao inválida. Voltando...");
+                            Thread.Sleep(2000);
+                            Console.Clear();
+                            break;
+
+                        }
+                        break;
+                    case '2':
+                        while (true)
+                        {
+                            cabecalhoSubMenu("Inativar");
+                            Console.Write("Digite a chave para inativar. (ex: MP0000): ");
+                            string idBusca = Console.ReadLine();
+                            var result = MateriaPrima.LocalizarPorChaveString(idBusca);
+                            if (result.Count == 0)
+                            {
+                                Console.WriteLine("Registro não encontrado.\n");
+                            }
+                            else
+                            {
+                                int idInt = int.Parse(idBusca.Substring(2, 4));
+                                cabecalhoSubMenu("Inativar");
+
+                                MateriaPrima.InativarItem(idInt);
+                                Console.WriteLine(result[0].ToString());
+                                Console.WriteLine("Nova situação: I");
+                            }
+                            Console.Write("Deseja inativar outro registro? (S/N): ");
+                            string opcao = (Console.ReadLine()).ToUpper();
+                            if (opcao.Length > 0)
+                            {
+                                if (opcao[0] == 'S')
+                                    continue;
+
+                                if (opcao[0] == 'N')
+                                {
+                                    Console.WriteLine("\nVoltando...");
+                                    Thread.Sleep(2000);
+                                    Console.Clear();
+                                    break;
+                                }
+
+                            }
+
+                            Console.WriteLine("\nOpcao inválida. Voltando...");
+                            Thread.Sleep(2000);
+                            Console.Clear();
+                            break;
+
+                        }
+                        break;
+                    case '0':
+                        Console.WriteLine("\nVoltando...");
+                        Thread.Sleep(2000);
+                        Console.Clear();
+                        break;
+                    default:
+                        Console.WriteLine("\nOpcao inválida. Voltando...");
+                        Thread.Sleep(2000);
+                        Console.Clear();
+                        break;
+                }
+                break;
+
+            case '0':
+                sair = true;
+                Console.WriteLine("\nVoltando...");
+                Thread.Sleep(2000);
+                Console.Clear();
+                break;
+
+            default:
+                cabecalhoMenuMateriaPrima();
+                Console.WriteLine("\nOpção inválida! aguarde e tente novamente!\n");
+                Thread.Sleep(2000);
+                break;
+        }
+    }
+
+    void cabecalhoMenuMateriaPrima()
+    {
+        Console.Clear();
+        Console.WriteLine("\n-------------------MATERIA PRIMA-------------------\n");
+    }
+    void cabecalhoSubMenu(string span)
+    {
+        cabecalhoMenuMateriaPrima();
+        Console.WriteLine($"\t{span}\n");
+    }
+
+
+}
+
 #endregion
 
 #region Produção
@@ -788,3 +1156,8 @@ void MenuVenda()
 #endregion
 
 Iniciar();
+void cabecalhoMenuPrincipal()
+{
+    Console.Clear();
+    Console.WriteLine("====================================================\n===================MENU PRINCIPAL===================\n");
+}

@@ -270,7 +270,8 @@
     // Garante que o arquivo exista e retorna seu caminho.
     internal static string GarantirArquivo(string nomeArquivo)
     {
-        if (!Utils.ValidarCaminhoArquivo(nomeArquivo))
+        string caminhoArquivo = Utils.ValidarCaminhoArquivo(nomeArquivo);
+        if (caminhoArquivo is null)
             throw new IOException("Não foi possível acessar o arquivo.");
 
         return Path.Combine(Pasta, nomeArquivo);

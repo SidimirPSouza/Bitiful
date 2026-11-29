@@ -1,4 +1,6 @@
-﻿public class MateriaPrima
+﻿using static System.Runtime.InteropServices.JavaScript.JSType;
+
+public class MateriaPrima
 {
     public int Id { get; private set; }
     public string Nome { get; set; }
@@ -337,6 +339,66 @@
         else
             return false;
         
+    }
+    public static bool EditarNomePorChaveString(string IdString, string nome)
+    {
+        bool editou = false;
+        IdString = IdString.ToUpper();
+
+        List<MateriaPrima> lista = buscarTodosRegistros();
+
+        foreach (MateriaPrima item in lista)
+        {
+            string linhaAtual = TransformarObjEmLinhaDoArquivo(item);
+            string idFormat = linhaAtual.Substring(0, 6);
+
+            if (idFormat == IdString)
+            {
+                item.Nome = nome;
+                editou = true;
+                break;
+            }
+           
+        }
+
+        if (editou)
+        {
+            SalvarListaNoArquivo(lista);
+            return true;
+        }
+        else
+            return false;
+
+    }
+    public static bool EditarUltimaCompraPorChaveString(string IdString, DateOnly ultimaCompra)
+    {
+        bool editou = false;
+        IdString = IdString.ToUpper();
+
+        List<MateriaPrima> lista = buscarTodosRegistros();
+
+        foreach (MateriaPrima item in lista)
+        {
+            string linhaAtual = TransformarObjEmLinhaDoArquivo(item);
+            string idFormat = linhaAtual.Substring(0, 6);
+
+            if (idFormat == IdString)
+            {
+                item.UltimaCompra = ultimaCompra;
+                editou = true;
+                break;
+            }
+
+        }
+
+        if (editou)
+        {
+            SalvarListaNoArquivo(lista);
+            return true;
+        }
+        else
+            return false;
+
     }
     public static bool EditarUltimaCompraPorId(int id, DateOnly dataUltimaCompra)
     {
