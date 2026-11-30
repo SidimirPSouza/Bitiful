@@ -60,6 +60,51 @@ public class Fornecedor
             RazaoSocial = razaoSocial;
     }
 
+    public void AlterarDataUltimaCompra()
+    {
+        DataUltimaCompra = DateOnly.FromDateTime(DateTime.Today);
+    }
+
+    public static bool AlterarDataUltimaCompra(string cnpj)
+    {
+        try
+        {
+            string caminho = Utils.ValidarCaminhoArquivo("Fornecedores.dat");
+
+            if (string.IsNullOrWhiteSpace(caminho))
+                return false;
+
+            // Carrega os fornecedores do arquivo
+            var fornecedores = CarregarFornecedores(caminho);
+
+            // Procura o fornecedor utilizado na compra
+            var fornecedor = ProcurarFornecedor(cnpj, fornecedores);
+
+            if (fornecedor == null)
+                return false;
+
+            // Atualiza a data
+            fornecedor.AlterarDataUltimaCompra();
+
+            // Salva novamente os fornecedores
+            var linhas = new List<string>();
+
+            foreach (var f in fornecedores)
+            {
+                linhas.Add(f.ToFileString());
+            }
+
+            File.WriteAllLines(caminho, linhas);
+
+            return true;
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine($"Erro ao atualizar última compra: {e.Message}");
+            return false;
+        }
+    }
+
     //ALTERAR STATUS ATIVO E INATIVO DO FORNECEDOR
     public static void AlterarStatusFornecedor(string cnpj, List<Fornecedor> fornecedores)
     {

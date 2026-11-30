@@ -224,6 +224,9 @@
         try
         {
             ItemCompra.Salvar(itens);
+            if (!Fornecedor.AlterarDataUltimaCompra(FornecedorCnpj))
+                throw new Exception("Não foi possível atualizar a data da última compra.");
+
         }
         catch
         {
