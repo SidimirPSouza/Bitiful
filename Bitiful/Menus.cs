@@ -827,29 +827,25 @@ public class Menus
                 var razao = Console.ReadLine();
                 fornecedor.AlterarRazaoSocial(razao);
                 Console.Clear();
-                Console.WriteLine("Deseja continuar editando o fornecedor? (S/N)");
-                var confirmacao = char.Parse(Console.ReadLine().ToUpper());
-                if (confirmacao == 'S')
-                    AlterarFornecedor(fornecedores, arquivo, null);
+                AlterarFornecedor(fornecedores, arquivo, cnpj);
                 break;
 
             case '2':
                 Console.WriteLine("Digite a nova data de abertura");
                 var abertura = DateOnly.ParseExact(Console.ReadLine(), "dd/MM/yyyy");
                 fornecedor.AlterarDataAbertura(abertura);
-                Console.WriteLine("Deseja continuar editando o fornecedor? (S/N)");
-                confirmacao = char.Parse(Console.ReadLine().ToUpper());
-                if (confirmacao == 'S')
-                    AlterarFornecedor(fornecedores, arquivo, cnpj);
+                Console.Clear();
+                AlterarFornecedor(fornecedores, arquivo, cnpj);
                 break;
 
             case '3':
                 Console.WriteLine("Deseja Salvar? (S/N)");
-                confirmacao = char.Parse(Console.ReadLine().ToUpper());
+                var confirmacao = char.Parse(Console.ReadLine().ToUpper());
                 if (confirmacao == 'S')
                 {
                     Fornecedor.SalvarFornecedores(fornecedores, arquivo);
                 }
+                AlterarFornecedor(fornecedores, arquivo, cnpj);
                 break;
 
             case '4':
