@@ -1,6 +1,5 @@
 using Biltiful.ConsoleApp.Models;
 using Biltiful.ConsoleApp.Services;
-namespace Biltiful.ConsoleApp.Menus;
 
 public class MenuPrincipal
 {
@@ -36,7 +35,25 @@ public class MenuPrincipal
                 Pausar("ACESSO NEGADO. O usuário atual não possui permissão.");
                 continue;
             }
-            Pausar($"Módulo {m} iniciado. Integre aqui as funcionalidades do grupo.");
+            Pausar($"Módulo {m} iniciado");
+            switch(m)
+            {
+                case Modulos.Administracao:
+                    Menus.IniciarModuloAdmin(usuario);
+                    break;
+
+                case Modulos.Compras:
+                    Menus.IniciarModuloCompras(usuario);
+                    break;
+
+                case Modulos.Producao:
+                    Menus.IniciarModuloProducao(usuario);
+                    break;
+
+                case Modulos.Vendas:
+                    Menus.IniciarModuloVendas(usuario);
+                    break;
+            }
         }
     }
     private static void Pausar(string t)
