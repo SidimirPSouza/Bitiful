@@ -1714,6 +1714,18 @@ public class Menus
         "0 - Voltar",
     };
 
+        // Conecta as consultas de Cliente e Produto usadas pela Venda; recarrega os arquivos a cada chamada.
+        Venda.ConsultarCliente = cpf =>
+            Cliente.CarregaClientes("Clientes.dat").Find(c => c.Cpf == cpf) is Cliente c
+                ? (c.Nome, c.DataNascimento, (char)c.Situacao)
+                : null;
+        Venda.ConsultarProduto = codigo =>
+            Produto.LocalizarPorCodigoDeBarras(codigo).FirstOrDefault() is Produto p
+                ? (p.Nome, p.ValorVenda, p.Situacao)
+                : null;
+        Venda.ListarProdutos = () => Produto.buscarTodosRegistros()
+            .Select(p => (p.CodigoDeBarras, p.Nome, p.ValorVenda, p.UltimaVenda, p.DataCadastro, p.Situacao));
+
         while (true)
         {
             Console.Clear();
