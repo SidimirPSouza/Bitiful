@@ -8,7 +8,7 @@ public class Producao
     public DateOnly DataProducao { get; set; }
     public string Produto { get; set; }
     public string Quantidade { get; set; }
-    public string Diretorio { get; private set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Bitiful") + Path.DirectorySeparatorChar;
+    public string Diretorio { get; private set; } = Environment.GetEnvironmentVariable("USERPROFILE") + $@"\Bitiful\";
     public string Arquivo { get; private set; } = "Producao.dat";
     public ItemProducao ItemProd { get; set; }
     public List<Producao> Producoes = new List<Producao>();
@@ -131,14 +131,17 @@ public class Producao
             }
             aux.DataProducao = DateOnly.FromDateTime(DateTime.Today);
             aux.Produto = produto;
-            aux.Quantidade = FormatarQuantidade(ParseQuantidade(quantidade).ToString(CultureInfo.InvariantCulture));
+            aux.Quantidade = FormatarQuantidade(quantidade);
 
             //se a lista estiver vazia, o id vai ser 1, se não segue sendo autoincrementado, preenchendo os espaços vazios com 0
             if (Producoes.Count > 0)
                 aux.Id = (int.Parse(Producoes.Last().Id) + 1).ToString().PadLeft(5, '0');
             else
                 aux.Id = 1.ToString().PadLeft(5, '0');
-            
+
+            Producoes.Add(aux);
+            Console.WriteLine("Cadastrado com sucesso");
+            SalvarArquivo();
         }
     }
 
