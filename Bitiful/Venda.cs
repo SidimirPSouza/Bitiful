@@ -396,21 +396,14 @@ public class Venda
     public static void PausarMenu()
     {
         Console.WriteLine("\nPressione Enter para continuar...");
-        try
-        {
-            LerEntrada();
-        }
-        catch (OperationCanceledException)
-        {
-            // /cancel já retorna naturalmente ao menu principal nesta pausa.
-        }
+        LerEntrada();
     }
 
-    // Lê uma entrada do console e cancela a operação atual quando o usuário digita /cancel.
-    private static string? LerEntrada()
+    // Lê uma entrada do console; quando permiteSair é true, cancela a operação atual se o usuário digitar 0.
+    private static string? LerEntrada(bool permiteSair = false)
     {
         string? entrada = Console.ReadLine();
-        if (string.Equals(entrada?.Trim(), "/cancel", StringComparison.OrdinalIgnoreCase))
+        if (permiteSair && entrada?.Trim() == "0")
             throw new OperationCanceledException();
 
         return entrada;
@@ -529,8 +522,9 @@ public class Venda
     {
         while (true)
         {
+            Console.WriteLine("Se deseja sair digite 0");
             Console.Write("CPF do cliente (11 dígitos): ");
-            string cpf = (LerEntrada() ?? string.Empty).Trim();
+            string cpf = (LerEntrada(permiteSair: true) ?? string.Empty).Trim();
             if (cpf.Length == 11 && Utils.ValidarCPF(cpf))
                 return cpf;
 
@@ -543,8 +537,9 @@ public class Venda
     {
         while (true)
         {
+            Console.WriteLine("Se deseja sair digite 0");
             Console.Write("Código do produto (EAN-13 iniciando com 789): ");
-            string codigo = (LerEntrada() ?? string.Empty).Trim();
+            string codigo = (LerEntrada(permiteSair: true) ?? string.Empty).Trim();
             if (codigo.Length != 13 || !codigo.StartsWith("789", StringComparison.Ordinal) || !codigo.All(char.IsDigit))
             {
                 Console.WriteLine("Código inválido. Informe 13 dígitos começando com 789.");
@@ -580,8 +575,9 @@ public class Venda
     {
         while (true)
         {
+            Console.WriteLine("Se deseja sair digite 0");
             Console.Write($"Quantidade (1 a {ItemVenda.QuantidadeMaxima}): ");
-            if (int.TryParse(LerEntrada(), out int quantidade) && quantidade >= 1 && quantidade <= ItemVenda.QuantidadeMaxima)
+            if (int.TryParse(LerEntrada(permiteSair: true), out int quantidade) && quantidade >= 1 && quantidade <= ItemVenda.QuantidadeMaxima)
                 return quantidade;
 
             Console.WriteLine("Quantidade inválida.");
@@ -592,8 +588,9 @@ public class Venda
     public static void LocalizarVendaNoMenu()
     {
         Console.Clear();
+        Console.WriteLine("Se deseja sair digite 0");
         Console.Write("Id da venda: ");
-        if (!uint.TryParse(LerEntrada(), out uint id))
+        if (!uint.TryParse(LerEntrada(permiteSair: true), out uint id))
         {
             Console.WriteLine("Id inválido.");
             return;
@@ -606,8 +603,9 @@ public class Venda
     public static void ExcluirVendaNoMenu()
     {
         Console.Clear();
+        Console.WriteLine("Se deseja sair digite 0");
         Console.Write("Id da venda para excluir: ");
-        if (!uint.TryParse(LerEntrada(), out uint id))
+        if (!uint.TryParse(LerEntrada(permiteSair: true), out uint id))
         {
             Console.WriteLine("Id inválido.");
             return;
